@@ -9,30 +9,40 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Hämta källkod
+      - name: Hämta ditt repo
         uses: actions/checkout@v4
 
-      - name: Hämta byggverktyg och ljudmotor från s2disasm
+      - name: Hämta kärnmotorn från s2disasm
         run: |
-          git clone --depth 1 https://github.com temp_tools
-          Copy-Item -Path "temp_tools/build_tools" -Destination "./build_tools" -Recurse -Force
-          Copy-Item -Path "temp_tools/sound" -Destination "./sound" -Recurse -Force
-          Copy-Item -Path "temp_tools/s2.sounddriver.asm" -Destination "./s2.sounddriver.asm" -Force
-          Copy-Item -Path "temp_tools/s2.macros.asm" -Destination "./s2.macros.asm" -Force
-          Copy-Item -Path "temp_tools/s2.constants.asm" -Destination "./s2.constants.asm" -Force
-          Remove-Item -Path "temp_tools" -Recurse -Force
+          git clone --depth 1 https://github.com temp_s2
+          
+          # Kopiera motorns systemfiler och ljudmotor
+          Copy-Item -Path "temp_s2/build_tools" -Destination "./build_tools" -Recurse -Force
+          Copy-Item -Path "temp_s2/s2.constants.asm" -Destination "./s2.constants.asm" -Force
+          Copy-Item -Path "temp_s2/s2.macros.asm" -Destination "./s2.macros.asm" -Force
+          Copy-Item -Path "temp_s2/s2.sounddriver.asm" -Destination "./s2.sounddriver.asm" -Force
+          
+          # Kopiera grundmappar utan att skriva över dina egna uppladdade filer
+          robocopy "temp_s2/art" "./art" /E /XC /XN /XO
+          robocopy "temp_s2/mappings" "./mappings" /E /XC /XN /XO
+          robocopy "temp_s2/level" "./level" /E /XC /XN /XO
+          robocopy "temp_s2/collision" "./collision" /E /XC /XN /XO
+          robocopy "temp_s2/sound" "./sound" /E /XC /XN /XO
+          
+          # Förbered s2_core.asm och koppla in dina custom moves + Emerald Hill start
+          $core = Get-Content "temp_s2/s2.asm" -Raw
+          $core = $core -replace "Obj01_Main:", "Obj01_Main:`n`t`tbsr.w`tSonic_CustomMoves_Update"
+          $core = $core -replace "\s+end\s*$", ""
+          Set-Content -Path "s2_core.asm" -Value $core
+          
+          Remove-Item -Path "temp_s2" -Recurse -Force
 
       - name: Kompilera ROM (main.asm -> dotff.bin)
         run: |
-          if (Test-Path "main.asm") {
-            ./build_tools/Windows-x86/asw.exe -xx -q -L -U -E -i . main.asm
-            ./build_tools/Windows-x86/s2p2bin.exe main.p dotff.bin
-          } else {
-            Write-Host "Ingen main.asm hittades ännu - hoppar över kompilering."
-          }
+          ./build_tools/Windows-x86/asw.exe -xx -q -L -U -E -i . main.asm
+          ./build_tools/Windows-x86/s2p2bin.exe main.p dotff.bin
 
-      - name: Ladda upp färdig ROM
-        if: hashFiles('dotff.bin') != ''
+      - name: Ladda upp färdig ROM (dotff.bin)
         uses: actions/upload-artifact@v4
         with:
           name: Sonic-DOTFF-Genesis
