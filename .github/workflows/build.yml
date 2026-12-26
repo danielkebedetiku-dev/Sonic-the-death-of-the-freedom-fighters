@@ -29,13 +29,14 @@ jobs:
           robocopy "temp_s2/collision" "./collision" /E /XC /XN /XO
           robocopy "temp_s2/sound" "./sound" /E /XC /XN /XO
           
-          # Förbered s2_core.asm och koppla in dina custom moves + Emerald Hill start
+          # Förbered s2_core.asm och koppla in dina custom moves
           $core = Get-Content "temp_s2/s2.asm" -Raw
           $core = $core -replace "Obj01_Main:", "Obj01_Main:`n`t`tbsr.w`tSonic_CustomMoves_Update"
           $core = $core -replace "\s+end\s*$", ""
           Set-Content -Path "s2_core.asm" -Value $core
           
           Remove-Item -Path "temp_s2" -Recurse -Force
+          exit 0
 
       - name: Kompilera ROM (main.asm -> dotff.bin)
         run: |
