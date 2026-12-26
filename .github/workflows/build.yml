@@ -23,9 +23,7 @@ jobs:
           Copy-Item -Path "temp_s2/build_tools" -Destination "./build_tools" -Recurse -Force
           Copy-Item -Path "temp_s2/build.lua" -Destination "./build.lua" -Force
           Copy-Item -Path "temp_s2/build.bat" -Destination "./build.bat" -Force
-          Copy-Item -Path "temp_s2/s2.constants.asm" -Destination "./s2.constants.asm" -Force
-          Copy-Item -Path "temp_s2/s2.macros.asm" -Destination "./s2.macros.asm" -Force
-          Copy-Item -Path "temp_s2/s2.sounddriver.asm" -Destination "./s2.sounddriver.asm" -Force
+          Copy-Item -Path "temp_s2/*.asm" -Destination "./" -Force
           
           robocopy "temp_s2/art" "./art" /E /XC /XN /XO
           robocopy "temp_s2/mappings" "./mappings" /E /XC /XN /XO
