@@ -22,6 +22,7 @@ jobs:
         run: |
           Copy-Item -Path "temp_s2/build_tools" -Destination "./build_tools" -Recurse -Force
           Copy-Item -Path "temp_s2/build.lua" -Destination "./build.lua" -Force
+          Copy-Item -Path "temp_s2/build.bat" -Destination "./build.bat" -Force
           Copy-Item -Path "temp_s2/s2.constants.asm" -Destination "./s2.constants.asm" -Force
           Copy-Item -Path "temp_s2/s2.macros.asm" -Destination "./s2.macros.asm" -Force
           Copy-Item -Path "temp_s2/s2.sounddriver.asm" -Destination "./s2.sounddriver.asm" -Force
@@ -46,8 +47,7 @@ jobs:
           exit 0
 
       - name: Kompilera ROM (main.asm -> dotff.bin)
-        run: |
-          ./build_tools/Windows-x86/lua.exe build.lua
+        run: cmd /c build.bat
 
       - name: Ladda upp färdig ROM (dotff.bin)
         uses: actions/upload-artifact@v4
