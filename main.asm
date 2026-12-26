@@ -3,6 +3,11 @@
 ; Huvudfil (main.asm)
 ; ===========================================================================
 
+        cpu 68000
+        padding off
+        listing purecode
+        supmode on
+
         ; 1. Ladda grundkonstanter och makron från motorn
         include "s2.constants.asm"
         include "s2.macros.asm"
