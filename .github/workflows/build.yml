@@ -39,18 +39,20 @@ jobs:
           Set-Content -Path "s2_core.asm" -Value $core
           
           $lua = Get-Content "build.lua" -Raw
-          $lua = $lua -replace '"s2\.asm"', '"main.asm"'
-          $lua = $lua -replace '"s2built\.bin"', '"dotff.bin"'
+          $lua = $lua -replace '"s2"', '"main"'
+          $lua = $lua -replace '"s2built"', '"dotff"'
           Set-Content -Path "build.lua" -Value $lua
           
           Remove-Item -Path "temp_s2" -Recurse -Force
           exit 0
 
       - name: Kompilera ROM (main.asm -> dotff.bin)
-        run: cmd /c build.bat
+        run: |
+          echo "" | cmd /c build.bat
+          Get-ChildItem -Filter "*.bin"
 
-      - name: Ladda upp färdig ROM (dotff.bin)
+      - name: Ladda upp färdig ROM
         uses: actions/upload-artifact@v4
         with:
           name: Sonic-DOTFF-Genesis
-          path: dotff.bin
+          path: "*.bin"
