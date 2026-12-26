@@ -21,6 +21,7 @@ jobs:
       - name: Förbered och bygg ihop källkoden
         run: |
           Copy-Item -Path "temp_s2/build_tools" -Destination "./build_tools" -Recurse -Force
+          Copy-Item -Path "temp_s2/build.lua" -Destination "./build.lua" -Force
           Copy-Item -Path "temp_s2/s2.constants.asm" -Destination "./s2.constants.asm" -Force
           Copy-Item -Path "temp_s2/s2.macros.asm" -Destination "./s2.macros.asm" -Force
           Copy-Item -Path "temp_s2/s2.sounddriver.asm" -Destination "./s2.sounddriver.asm" -Force
@@ -36,13 +37,17 @@ jobs:
           $core = $core -replace "\s+end\s*$", ""
           Set-Content -Path "s2_core.asm" -Value $core
           
+          $lua = Get-Content "build.lua" -Raw
+          $lua = $lua -replace '"s2\.asm"', '"main.asm"'
+          $lua = $lua -replace '"s2built\.bin"', '"dotff.bin"'
+          Set-Content -Path "build.lua" -Value $lua
+          
           Remove-Item -Path "temp_s2" -Recurse -Force
           exit 0
 
       - name: Kompilera ROM (main.asm -> dotff.bin)
         run: |
-          ./build_tools/Windows-x86/asw.exe -xx -q -L -U -E -i . main.asm
-          ./build_tools/Windows-x86/s2p2bin.exe main.p dotff.bin
+          ./build_tools/Windows-x86/lua.exe build.lua
 
       - name: Ladda upp färdig ROM (dotff.bin)
         uses: actions/upload-artifact@v4
