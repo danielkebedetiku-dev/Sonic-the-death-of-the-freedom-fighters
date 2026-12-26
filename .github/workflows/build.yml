@@ -12,10 +12,14 @@ jobs:
       - name: Hämta källkod
         uses: actions/checkout@v4
 
-      - name: Hämta byggverktyg från s2disasm
+      - name: Hämta byggverktyg och ljudmotor från s2disasm
         run: |
           git clone --depth 1 https://github.com temp_tools
           Copy-Item -Path "temp_tools/build_tools" -Destination "./build_tools" -Recurse -Force
+          Copy-Item -Path "temp_tools/sound" -Destination "./sound" -Recurse -Force
+          Copy-Item -Path "temp_tools/s2.sounddriver.asm" -Destination "./s2.sounddriver.asm" -Force
+          Copy-Item -Path "temp_tools/s2.macros.asm" -Destination "./s2.macros.asm" -Force
+          Copy-Item -Path "temp_tools/s2.constants.asm" -Destination "./s2.constants.asm" -Force
           Remove-Item -Path "temp_tools" -Recurse -Force
 
       - name: Kompilera ROM (main.asm -> dotff.bin)
