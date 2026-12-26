@@ -47,6 +47,7 @@ jobs:
       - name: Kompilera ROM (main.asm -> dotff.bin)
         run: |
           echo "" | cmd /c build.bat
+          if (Test-Path "main.log") { Get-Content "main.log" }
           Get-ChildItem -Filter "*.bin"
 
       - name: Ladda upp färdig ROM
